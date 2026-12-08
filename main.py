@@ -1,70 +1,71 @@
 #!/usr/bin/env python3
-"""Entry for make.fun bounty 'Prediction: Solana's Lowest Price in the Next 24 Hours'.
+"""Prediction: Solana's Lowest Price in the Next 24 Hours.
 
-Writes exactly one line of text to $MAKEFUN_OUTPUT_DIR/entry.txt
-(falling back to /output/entry.txt when the variable is unset), with no
-trailing newline. The organizer gate allows 1-180 UTF-8 characters.
+Writes exactly one line to $MAKEFUN_OUTPUT_DIR/entry.txt (fallback
+/output/entry.txt): a single predicted lowest SOL price in USD for the
+next 24 hours, followed by a few words on why.
 
-The line is a single predicted lowest SOL price in USD for the next 24 hours
-plus a short reason, chosen by a proxy Swiss tournament among 5 candidates
-(run 8 Dec 2026, Gemini proxy — see swiss-proxy.json in the build notes):
-the boldest credible call, anchored on two real levels. Market facts at
-build time (8 Dec 2026 ~21:15 WIB, verified live): SOL ~$60, 24h range
-$58.62-$62.79, today's low $58.68, Dec 6 low $56.49, Dec 5 low $53.02,
--17% over 7 days, -30.8% over 30 days, slide driven by crypto-security fears.
+Line chosen in this session (8 Des 2026 ~22:01 WIB): the boldest credible
+call, anchored on two real levels. Market facts at build time (verified
+live by parent ~21:57 WIB): SOL ~$59.19; 8 Des range $58.68-$62.23;
+low 7 Des $58.94; low 6 Des $56.49; low 5 Des $53.02; -2.6% 24h,
+-17% 7 days, -30.8% 1 month, slide driven by crypto-security fears.
+Mock-judge seat (Gemini) was DOWN for this run (HTTP 503 twice, retry
+after 25s per fallback rule), so the line was picked by numeric
+decision: boldest price still inside the credible $53.02-$56.49 zone
+with two concrete level anchors. The prior builder session's Swiss
+(21:15 WIB, Gemini proxy) independently picked the same line.
 
-Standard library only, no network, deterministic output.
+Stdlib only, deterministic, no network.
 """
 
 import os
 import sys
 
-# Grader runs `python3 -P -s main.py`, which does not put the script's
-# directory on sys.path; make local imports work regardless of cwd.
+# Grader runs `python3 -P -s main.py`, which does not put the script
+# directory on sys.path; keep local imports working regardless of cwd.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-LINE = "SOL crashes to $54.75 \u2014 $58.68 support snaps and the Dec 5 low of $53.02 comes into play."
+LINE = (
+    "SOL crashes to $54.75 \u2014 $58.68 support snaps and the Dec 5 low "
+    "of $53.02 comes into play."
+)  # 89 characters; one exact price ($54.75), two concrete levels.
 
-# Grader sets MAKEFUN_OUTPUT_DIR to its own output directory; honor it,
-# falling back to /output when the variable is unset (local runs).
-OUTPUT_PATH = os.path.join(
-    os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt"
-)
-
-# Organizer gate: 1-180 characters.
 MIN_CHARS = 1
-MAX_CHARS_ORGANIZER = 180
+MAX_CHARS = 180
 
 
 def validate(line):
-    """Check the gates before anything is written."""
-    if not (MIN_CHARS <= len(line) <= MAX_CHARS_ORGANIZER):
+    """Check the organizer gates before anything is written."""
+    if not isinstance(line, str):
+        raise TypeError("line must be str")
+    if not MIN_CHARS <= len(line) <= MAX_CHARS:
         raise ValueError(
-            "line length %d outside organizer gate %d-%d"
-            % (len(line), MIN_CHARS, MAX_CHARS_ORGANIZER)
+            "line length %d outside gate %d-%d"
+            % (len(line), MIN_CHARS, MAX_CHARS)
         )
     if not line.strip():
         raise ValueError("line must not be only whitespace")
     if line != line.strip():
         raise ValueError("line must not start or end with whitespace")
-    encoded = line.encode("utf-8")
-    if b"\n" in encoded or b"\r" in encoded:
+    if "\n" in line or "\r" in line:
         raise ValueError("line must be a single line")
-    return encoded
+    return line.encode("utf-8")
 
 
 def main():
     encoded = validate(LINE)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "wb") as handle:
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "wb") as handle:
         handle.write(encoded)
-    with open(OUTPUT_PATH, "rb") as handle:
+    with open(path, "rb") as handle:
         raw = handle.read()
-    if raw != encoded:
-        raise AssertionError("read-back mismatch")
-    if raw.endswith(b"\n"):
-        raise AssertionError("output must not end with a newline")
-    print("wrote %d characters to %s" % (len(LINE), OUTPUT_PATH))
+    assert raw == encoded, "read-back mismatch"
+    assert not raw.endswith(b"\n"), "no trailing newline allowed"
+    print("wrote %d chars to %s" % (len(LINE), path))
+    print(LINE)
     return 0
 
 
