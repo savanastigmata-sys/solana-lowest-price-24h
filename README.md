@@ -11,13 +11,12 @@ then boldness of the position, then the reason.
 
 ## The line
 
-> SOL crashes to $54.75 — $58.68 support snaps and the Dec 5 low of $53.02 comes into play.
+> SOL breaks to $57.90 — $58.58 support snaps after three days of tests as the -17% weekly slide keeps pressing.
 
-89 characters. The boldest credible call at build time (8 Dec 2026 ~22:01 WIB): SOL ~$59.19, today's low $58.68,
-Dec 6 low $56.49, Dec 5 low $53.02, down 17% over 7 days and 30.8% over 30 days on crypto-security fears.
-The mock-judge seat (Gemini) was down for this run (HTTP 503 twice), so the line was picked by numeric decision
-among 5 candidates — one exact price, two concrete level anchors, no hedge. Board is blind, so no verdict
-against a live Top 1 is possible.
+110 characters. v2 (R-14 iteration, 9 Dec 2026 ~13:40 WIB): SOL ~$59.47, today's low $58.58, daily lows
+7 Dec $58.94 / 8 Dec $58.68 / 9 Dec $58.58 (three days tapping the same floor, each lower), -17% over 7 days.
+The call: the floor finally snaps, low lands ~1.2% under it at $57.90 — bold, but grounded in live price action,
+well above the Dec 6 low of $56.49. v1 ($54.75) is superseded: SOL held $58.58 twice since it was written.
 
 ## Run it
 
